@@ -5,31 +5,241 @@
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
-@theme {
+/* =============================================================================
+ * Design Tokens
+ *
+ * 2層構成。コンポーネントからは Semantic 層だけを参照する。
+ *   Primitive : 色・寸法の「実体」。用途を持たない。ここを直接使わない。
+ *   Semantic  : 用途名。実体が変わってもコンポーネントは書き換えずに済む。
+ *
+ * @theme に置いた変数は Tailwind のユーティリティを生成する。
+ *   --color-surface-page -> bg-surface-page / text-surface-page ...
+ *   --spacing-header     -> top-header / pt-header ...
+ *   --shadow-qendulum    -> shadow-qendulum
+ * ========================================================================== */
+
+@theme static {
+    /* ---------------------------------------------------------------------
+     * Primitive : Typography
+     * NOTE: 日本語UIだが日本語フォントは未指定で、OSの既定にフォールバックしている。
+     *       意図的でなければ Noto Sans JP 等をここに追加する。
+     * ------------------------------------------------------------------- */
     --font-sans:
         "Instrument Sans", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
         "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+
+    /* ---------------------------------------------------------------------
+     * Primitive : Brand (turquoise)
+     * 500 が既存のブランド色。前後の段は hover / active / 淡背景のために用意。
+     * ------------------------------------------------------------------- */
+    --color-brand-50: #eff9fb;
+    --color-brand-100: #d0eff4;
+    --color-brand-200: #a1dfe9;
+    --color-brand-300: #6ccbda;
+    --color-brand-400: #43becf;
+    --color-brand-500: #2bb2c6;
+    --color-brand-600: #2496a7;
+    --color-brand-700: #1d7886;
+    --color-brand-800: #175d67;
+    --color-brand-900: #10434a;
+
+    /* ---------------------------------------------------------------------
+     * Primitive : Neutral (無彩色)
+     * すべて既存コードの実測値。新規の段は足していない。
+     * ------------------------------------------------------------------- */
+    --color-neutral-0: #ffffff;
+    --color-neutral-50: #f6f6f6;
+    --color-neutral-100: #f0f0f0;
+    --color-neutral-200: #e3e3e3;
+    --color-neutral-300: #d0d0d0;
+    --color-neutral-400: #c1c1c1;
+    --color-neutral-500: #b3b3b3;
+    --color-neutral-600: #9b9b9b;
+    --color-neutral-700: #8f8f8f;
+    --color-neutral-800: #666666;
+    --color-neutral-900: #27272a;
+
+    /* ---------------------------------------------------------------------
+     * Primitive : Cool neutral (青みがかった無彩色)
+     * 無彩色とは別系統。混ぜると色味が濁るので分けている。
+     * ------------------------------------------------------------------- */
+    --color-cool-300: #bdbeca;
+    --color-cool-500: #90919c;
+    --color-cool-600: #52525b;
+    --color-cool-800: #4b4c5e;
+
+    /* ---------------------------------------------------------------------
+     * Primitive : Accent
+     * ------------------------------------------------------------------- */
+    --color-amber-brand: #e7b84a;
+    --color-orange-brand: #e47c48;
+    --color-crimson-brand: #dc3131;
+
+    /* ---------------------------------------------------------------------
+     * Primitive : Status
+     * ------------------------------------------------------------------- */
+    --color-error: #df4646;
+    --color-error-light: #ffcdcd;
+    --color-success: #4caf50;
+    --color-success-light: #c8e6c9;
+    --color-info: #2196f3;
+    --color-info-light: #bbdefb;
+
+    /* =====================================================================
+     * Semantic : Surface (背景)
+     * =================================================================== */
+    --color-surface-page: var(--color-neutral-50);
+    --color-surface-raised: var(--color-neutral-0);
+    --color-surface-muted: var(--color-neutral-100);
+    --color-surface-inverse: var(--color-cool-800);
+    --color-surface-brand: var(--color-brand-500);
+    --color-surface-brand-hover: var(--color-brand-600);
+
+    /* =====================================================================
+     * Semantic : Content (文字・アイコン)
+     * =================================================================== */
+    --color-content: var(--color-neutral-900);
+    --color-content-subtle: var(--color-cool-600);
+    --color-content-muted: var(--color-neutral-500);
+    --color-content-secondary: var(--color-cool-500);
+    --color-content-placeholder: var(--color-cool-300);
+    --color-content-disabled: var(--color-neutral-800);
+    --color-content-inverse: var(--color-neutral-0);
+    --color-content-brand: var(--color-brand-500);
+
+    /* =====================================================================
+     * Semantic : Border
+     * =================================================================== */
+    --color-border: var(--color-neutral-200);
+    --color-border-subtle: var(--color-neutral-100);
+    --color-border-divider: var(--color-neutral-300);
+    --color-border-strong: var(--color-neutral-600);
+
+    /* =====================================================================
+     * Semantic : Interactive (ボタン等の状態色)
+     * textInputBox のボタン列は「1本目=brand / 2本目=amber / 3本目=crimson」
+     * という並び順の規約を持つ。その規約をトークンとして固定する。
+     * =================================================================== */
+    --color-action-primary: var(--color-brand-500);
+    --color-action-primary-disabled: var(--color-neutral-800);
+    --color-action-secondary: var(--color-amber-brand);
+    --color-action-secondary-disabled: var(--color-neutral-700);
+    --color-action-destructive: var(--color-crimson-brand);
+    --color-action-destructive-disabled: var(--color-neutral-400);
+    --color-action-register: var(--color-orange-brand);
+
+    /* =====================================================================
+     * Semantic : Layout
+     * sticky なヘッダー高さ。Header の実高が変われば ここだけ 直す。
+     * =================================================================== */
+    --spacing-header: 4.875rem;
+
+    /* =====================================================================
+     * Semantic : Radius
+     * =================================================================== */
+    --radius-card: 0.75rem;
+    --radius-panel: 1rem;
+
+    /* =====================================================================
+     * Semantic : Elevation
+     * =================================================================== */
+    --shadow-qendulum: 0 0 48px rgba(95, 136, 142, 0.5);
+
+    /* =====================================================================
+     * Semantic : Motion
+     * TS 側 (motion/react) と対になる値は resources/js/design/motion.ts。
+     * 片方だけ変えないこと。
+     * =================================================================== */
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-in-quad: cubic-bezier(0.4, 0, 1, 1);
+    --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+    --duration-fast: 160ms;
+    --duration-normal: 220ms;
+    --duration-slow: 440ms;
 }
 
+/* =============================================================================
+ * Semantic : z-index
+ * Tailwind の z-* はスケールを持たないため、CSS 変数として定義して
+ * z-(--z-tooltip) の形で参照する。数値の直書きをやめるための層。
+ * ========================================================================== */
 :root {
-    --color-light: #f6f6f6;
-    --color-dark: #e3e3e3;
-    --color-turquoise: #2bb2c6;
-    --color-dark-bg: #4B4C5E;
-
-    --color-error: #DF4646;
-    --color-error-light: #FFCDCD;
-    --color-success: #4CAF50;
-    --color-success-light: #C8E6C9;
-    --color-info: #2196F3;
-    --color-info-light: #BBDEFB;
+    --z-sticky: 10;
+    --z-overlay: 20;
+    --z-modal: 30;
+    --z-popover: 50;
+    --z-tooltip: 9999;
 }
 
+/* =============================================================================
+ * 後方互換エイリアス
+ *
+ * 旧トークン名。既存コードの bg-(--color-light) 等を壊さないために残す。
+ * 新規コードでは Semantic 層を使うこと。全箇所の移行が済んだら削除する。
+ * ========================================================================== */
+@theme static {
+    --color-light: var(--color-surface-page);
+    --color-dark: var(--color-border);
+    --color-turquoise: var(--color-brand-500);
+    --color-dark-bg: var(--color-surface-inverse);
+}
+
+/* =============================================================================
+ * Pattern : ストライプ罫
+ *
+ * 45度のストライプ。線色と地色を --stripe-line / --stripe-ground で差し替える。
+ * バリアントは単独で使われる (border-stripes との併記は不要) ため、
+ * セレクタをまとめて描画規則を1箇所に集約している。
+ * ========================================================================== */
+.border-stripes,
+.border-stripes-error,
+.border-stripes-success,
+.border-stripes-info {
+    background: repeating-linear-gradient(
+        45deg,
+        var(--stripe-line) 0px,
+        var(--stripe-line) 1px,
+        var(--stripe-ground) 1px,
+        var(--stripe-ground) 4px
+    );
+}
+
+.border-stripes {
+    --stripe-line: var(--color-border);
+    --stripe-ground: var(--color-surface-raised);
+}
+
+.border-stripes-error {
+    --stripe-line: var(--color-error);
+    --stripe-ground: var(--color-error-light);
+}
+
+.border-stripes-success {
+    --stripe-line: var(--color-success);
+    --stripe-ground: var(--color-success-light);
+}
+
+.border-stripes-info {
+    --stripe-line: var(--color-info);
+    --stripe-ground: var(--color-info-light);
+}
+
+/* =============================================================================
+ * Pattern : サイドバー項目のホバー発光
+ *
+ * ul.group の中の li に付ける。ホバー中の項目だけ放射グラデーションを出す。
+ * 発光色は --sidebar-glow-* で差し替え可能。
+ * ========================================================================== */
 .sidebar-item {
+    --sidebar-glow-1: rgba(43, 178, 198, 0.22);
+    --sidebar-glow-2: rgba(198, 146, 43, 0.4);
+    --sidebar-glow-3: rgba(198, 43, 43, 0.6);
+
     position: relative;
     overflow: hidden;
-    background-color: #fff;
-    transition: background-color 220ms ease;
+    background-color: var(--color-surface-raised);
+    transition: background-color var(--duration-normal) ease;
 }
 
 .sidebar-item::before {
@@ -38,12 +248,12 @@
     inset: 0;
     pointer-events: none;
     opacity: 0;
-    transition: opacity 220ms ease;
+    transition: opacity var(--duration-normal) ease;
     background: radial-gradient(
         800px circle at var(--x, 50%) var(--y, 50%),
-        rgba(43, 178, 198, 0.22),
-        rgba(198, 146, 43, 0.4),
-        rgba(198, 43, 43, 0.6),
+        var(--sidebar-glow-1),
+        var(--sidebar-glow-2),
+        var(--sidebar-glow-3),
         transparent 70%
     );
 }
@@ -55,57 +265,13 @@
 }
 
 .group:hover .sidebar-item {
-    background-color: #fff;
+    background-color: var(--color-surface-raised);
 }
 
 .group:hover .sidebar-item:hover {
-    background-color: var(--color-light);
+    background-color: var(--color-surface-page);
 }
 
 .group:hover .sidebar-item:hover::before {
     opacity: 1;
-}
-
-.border-stripes {
-    background: repeating-linear-gradient(
-        45deg,
-        #e3e3e3 0px,
-        #e3e3e3 1px,
-        #ffffff 1px,
-        #fffffe 4px
-    );
-}
-
-.border-stripes-error {
-    background: repeating-linear-gradient(
-        45deg,
-        var(--color-error) 0px,
-        var(--color-error) 1px,
-        var(--color-error-light) 1px,
-        var(--color-error-light) 4px
-    );
-}
-
-.border-stripes-success {
-    background: repeating-linear-gradient(
-        45deg,
-        var(--color-success) 0px,
-        var(--color-success) 1px,
-        var(--color-success-light) 1px,
-        var(--color-success-light) 4px
-    );
-}
-
-.border-stripes-info {
-    background: repeating-linear-gradient(
-        45deg,
-        var(--color-info) 0px,
-        var(--color-info) 1px,
-        var(--color-info-light) 1px,
-        var(--color-info-light) 4px
-    );
-}
-
-.qendulum-shadow {
-    box-shadow: 0 0 48px rgba(95, 136, 142, 0.5);
 }

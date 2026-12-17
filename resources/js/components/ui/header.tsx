@@ -38,7 +38,7 @@ export default function Header({ query = "" }: props) {
             isSubmit: true,
             hoverMessage: "Enter",
             disabled: buttonDisabled,
-            icon: "search"
+            icon: "search",
         },
         {
             label: "Fuzzy search",
@@ -51,7 +51,7 @@ export default function Header({ query = "" }: props) {
             isSubmit: true,
             hoverMessage: "Ctrl + Enter",
             disabled: buttonDisabled,
-            icon: ""
+            icon: "",
         },
         {
             label: null,
@@ -60,13 +60,13 @@ export default function Header({ query = "" }: props) {
             isSubmit: false,
             hoverMessage: "Ctrl + Backspace",
             disabled: buttonDisabled,
-            icon: "clear"
+            icon: "clear",
         },
     ];
 
     return (
-        <header className="sticky top-0 w-full border-b border-(--color-dark) border-stripes px-20">
-            <div className="rounded-b-full border border-(--color-dark) bg-(--color-light) pt-4 pb-3 h-full flex items-center justify-center">
+        <header className="sticky top-0 w-full border-b border-border border-stripes px-20">
+            <div className="rounded-b-full border border-border bg-surface-page pt-4 pb-3 h-full flex items-center justify-center">
                 <TextInputBox inputList={InputTextBoxProps} buttonList={buttonList} />
             </div>
         </header>

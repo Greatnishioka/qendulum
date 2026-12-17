@@ -1,30 +1,34 @@
 import { motion } from "motion/react";
 import { useEffect, useState } from "react";
+import { easing } from "@/design/motion";
 
 // ============ config ============
 
 const backgroundColorMap = {
     error: {
-        bg: "bg-(--color-error-light)",
-        border: "border-(--color-error)",
-        text: "text-(--color-error)",
-        fill: "fill-(--color-error)",
-        lightFill: "fill-(--color-error-light)",
+        bg: "bg-error-light",
+        border: "border-error",
+        text: "text-error",
+        fill: "fill-error",
+        lightFill: "fill-error-light",
+        stripe: "border-stripes-error",
     },
     success: {
-        bg: "bg-(--color-success-light)",
-        border: "border-(--color-success)",
-        text: "text-(--color-success)",
-        fill: "fill-(--color-success)",
-        lightFill: "fill-(--color-success-light)",
+        bg: "bg-success-light",
+        border: "border-success",
+        text: "text-success",
+        fill: "fill-success",
+        lightFill: "fill-success-light",
+        stripe: "border-stripes-success",
     },
     info: {
-        bg: "bg-(--color-info-light)",
-        border: "border-(--color-info)",
-        text: "text-(--color-info)",
-        fill: "fill-(--color-info)",
-        lightFill: "fill-(--color-info-light)",
-    }
+        bg: "bg-info-light",
+        border: "border-info",
+        text: "text-info",
+        fill: "fill-info",
+        lightFill: "fill-info-light",
+        stripe: "border-stripes-info",
+    },
 } as const;
 
 // ============ type ============
@@ -80,7 +84,7 @@ export default function MessageBox({ messageType, message, className }: props) {
                 scale: {
                     duration: isVisible ? 0.45 : 0.42,
                     times: [0, 0.5, 1],
-                    ease: isVisible ? [0.16, 1, 0.3, 1] : [0.4, 0, 1, 1],
+                    ease: isVisible ? easing.outExpo : easing.inQuad,
                 },
             }}
             className={`flex flex-col items-center justify-center ${className ?? ""}`}
@@ -93,20 +97,34 @@ export default function MessageBox({ messageType, message, className }: props) {
                 }}
                 transition={{
                     duration: isVisible ? 0.44 : 0.26,
-                    ease: isVisible ? [0.16, 1, 0.3, 1] : [0.4, 0, 1, 1],
+                    ease: isVisible ? easing.outExpo : easing.inQuad,
                 }}
                 className="flex flex-col items-center"
             >
-                <div className={`px-4 border-stripes-${messageType} border ${theme.border} ${theme.bg} rounded-md`}>
+                <div
+                    className={`px-4 ${theme.stripe} border ${theme.border} ${theme.bg} rounded-md`}
+                >
                     <div className={`min-w-75 ${theme.bg} border-x ${theme.border} px-4 py-2`}>
                         <p className={`text-xs ${theme.text} font-semibold text-center`}>
                             {message}
                         </p>
                     </div>
                 </div>
-                <svg className="relative -top-0.5" width="21" height="17" viewBox="0 0 21 17" xmlns="http://www.w3.org/2000/svg">
-                    <path className={theme.lightFill} d="M0 0L9.52628 16.5C9.91118 17.1667 10.8734 17.1667 11.2583 16.5L20.7846 0H0Z" />
-                    <path className={theme.fill} d="M0.577148 1L9.52567 16.5C9.91057 17.1667 10.8732 17.1667 11.2581 16.5L20.2066 1H19.0525L10.3919 16L1.73127 1H0.577148Z" />
+                <svg
+                    className="relative -top-0.5"
+                    width="21"
+                    height="17"
+                    viewBox="0 0 21 17"
+                    xmlns="http://www.w3.org/2000/svg"
+                >
+                    <path
+                        className={theme.lightFill}
+                        d="M0 0L9.52628 16.5C9.91118 17.1667 10.8734 17.1667 11.2583 16.5L20.7846 0H0Z"
+                    />
+                    <path
+                        className={theme.fill}
+                        d="M0.577148 1L9.52567 16.5C9.91057 17.1667 10.8732 17.1667 11.2581 16.5L20.2066 1H19.0525L10.3919 16L1.73127 1H0.577148Z"
+                    />
                 </svg>
             </motion.div>
         </motion.div>
