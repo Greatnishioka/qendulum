@@ -19,11 +19,12 @@ type PageProps = {
 
 // types
 import { type InputTextBoxProps, InputTextButtonProps } from "@/types/parts";
+import { easing } from "@/design/motion";
 
 const animationMs = 250;
 const swipeAnimation = {
     duration: 0.32,
-    ease: [0.22, 1, 0.36, 1],
+    ease: easing.outQuint,
 } as const;
 const formSwipeVariants = {
     initial: (isRegisterForm: boolean) => ({
@@ -43,11 +44,11 @@ const formSwipeVariants = {
 // ログイン状態にかかわらず共通のガワ
 function UserVarFrame({ children, className }: { children: ReactNode; className?: string }) {
     return (
-        <div className="sticky top-19.5 flex-1 self-start border-l border-(--color-dark)">
-            <div className="p-4 bg-(--color-light)">
-                <div className="p-3 border-stripes border border-(--color-dark)">
+        <div className="sticky top-header flex-1 self-start border-l border-border">
+            <div className="p-4 bg-surface-page">
+                <div className="p-3 border-stripes border border-border">
                     <div
-                        className={`px-3 py-12 bg-white border border-(--color-dark) ${className ?? ""}`}
+                        className={`px-3 py-12 bg-surface-raised border border-border ${className ?? ""}`}
                     >
                         {children}
                     </div>
@@ -174,7 +175,7 @@ function LoginPanel() {
                     },
                 }),
             hoverMessage: "Register",
-            color: "#E47C48",
+            color: "var(--color-action-register)",
             isSubmit: true,
             icon: <FiLogIn />,
         },
@@ -195,15 +196,17 @@ function LoginPanel() {
     return (
         <UserVarFrame className="min-h-56 flex flex-col items-center justify-center gap-9">
             <div className="flex flex-col items-center justify-center gap-4">
-                <h3 className="text-2xl font-bold text-[#BDBECA]">ログインしていません</h3>
-                <p className="font-semibold text-[#90919C] text-sm">
+                <h3 className="text-2xl font-bold text-content-placeholder">
+                    ログインしていません
+                </h3>
+                <p className="font-semibold text-content-secondary text-sm">
                     お気に入り登録・ブックマーク・コメントなどを行う場合はログインしてください。
                 </p>
             </div>
             <div className="relative mt-4 w-full">
                 <button
                     ref={loginButtonRef}
-                    className="bg-(--color-turquoise) text-white py-4 px-4 rounded-full w-full"
+                    className="bg-surface-brand text-content-inverse py-4 px-4 rounded-full w-full"
                     onClick={() => {
                         form.clearErrors();
                         setIsOpenLoginModal(true);
@@ -228,7 +231,11 @@ function LoginPanel() {
                             }
                         >
                             <div className="relative">
-                                <AnimatePresence custom={isRegisterForm} initial={false} mode="wait">
+                                <AnimatePresence
+                                    custom={isRegisterForm}
+                                    initial={false}
+                                    mode="wait"
+                                >
                                     <motion.div
                                         key={currentForm.key}
                                         custom={isRegisterForm}

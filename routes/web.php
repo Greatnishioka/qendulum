@@ -14,3 +14,8 @@ Route::get('/search', SearchAction::class)->name('api.search');
 Route::post('/login', LoginAction::class)->name('login'); // ログイン機能
 
 Route::post('/favorites', FavoriteAction::class)->name('favorites.store'); // お気に入りの追加
+
+// デザインシステムのカタログ。実装の確認用なのでローカルでのみ公開する。
+if (app()->environment('local')) {
+    Route::get('/design', fn() => Inertia::render('DesignSystem'))->name('design.catalog');
+}

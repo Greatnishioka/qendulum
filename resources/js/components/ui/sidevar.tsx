@@ -8,14 +8,14 @@ type props = {
 export default function SideVar({ propaties }: props) {
     return (
         // 動的にヘッダーの高さが変わるようにしたら、topも動的に変える
-        <nav className="sticky top-19.5 flex-1 self-start">
+        <nav className="sticky top-header flex-1 self-start">
             <ul className="group">
                 {propaties.map((propaty) => {
                     return (
                         <li
                             className="
                             sidebar-item
-                            border-b border-(--color-dark)
+                            border-b border-border
                             "
                             key={propaty.label}
                             // onMouseMove={(e) => {
@@ -33,7 +33,7 @@ export default function SideVar({ propaties }: props) {
                             <a href={propaty.link} className="">
                                 <div className="relative py-4">
                                     <div className="flex pl-6">{propaty.label}</div>
-                                    <span className="block absolute -bottom-1 -right-1 aspect-square h-2 border border-(--color-dark)"></span>
+                                    <span className="block absolute -bottom-1 -right-1 aspect-square h-2 border border-border"></span>
                                 </div>
                             </a>
                         </li>

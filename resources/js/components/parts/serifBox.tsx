@@ -4,6 +4,7 @@ import React from "react";
 
 import { useSerifBox, type AnimationStartedAt } from "@/hooks/useSerifBox";
 import type { ElementRect } from "@/hooks/useElementRect";
+import { easing } from "@/design/motion";
 
 const transformOriginMap = {
     top: "50% 0%",
@@ -90,7 +91,7 @@ export default function SerifBox({
                             animate={{
                                 r: isOpen && !isTailStored ? tailRevealRadius : 0,
                             }}
-                            transition={{ duration: 0.22, ease: [0.4, 0, 0.2, 1] }}
+                            transition={{ duration: 0.22, ease: easing.inOut }}
                             fill="white"
                         />
                     </mask>
@@ -100,7 +101,7 @@ export default function SerifBox({
                     <path
                         d={tailPath?.outline ?? ""}
                         fill="none"
-                        stroke="#E3E3E3"
+                        stroke="var(--color-border)"
                         strokeWidth="1"
                         strokeLinejoin="round"
                     />
@@ -125,21 +126,21 @@ export default function SerifBox({
                     scale: {
                         duration: 0.45,
                         times: [0, 0.5, 1],
-                        ease: [0.16, 1, 0.3, 1],
+                        ease: easing.outExpo,
                     },
                 }}
             >
                 <div className="absolute -top-8 z-10">{messageBox}</div>
                 <motion.div
-                    className="relative overflow-hidden rounded-2xl border border-(--color-dark) qendulum-shadow"
+                    className="relative overflow-hidden rounded-panel border border-border shadow-qendulum"
                     style={{ transformOrigin }}
                     initial={{ filter: "blur(1px)" }}
                     animate={{
                         filter: isOpen ? "blur(0px)" : "blur(1px)",
                     }}
-                    transition={{ duration: 0.44, ease: [0.16, 1, 0.3, 1] }}
+                    transition={{ duration: 0.44, ease: easing.outExpo }}
                 >
-                    <div className="relative z-20 py-1.5 px-5 flex items-center border-b border-(--color-dark) bg-white">
+                    <div className="relative z-20 py-1.5 px-5 flex items-center border-b border-border bg-surface-raised">
                         <div className="relative min-w-20 h-4.5 shrink-0">
                             <AnimatePresence mode="wait" initial={false}>
                                 <motion.h3
@@ -148,7 +149,7 @@ export default function SerifBox({
                                     animate={{ opacity: 1 }}
                                     exit={{ opacity: 0 }}
                                     transition={{ duration: 0.18, ease: "easeOut" }}
-                                    className="absolute inset-0 text-(--color-turquoise) text-xs font-bold"
+                                    className="absolute inset-0 text-content-brand text-xs font-bold"
                                 >
                                     {title}
                                 </motion.h3>
@@ -175,7 +176,7 @@ export default function SerifBox({
                                 fill="none"
                                 xmlns="http://www.w3.org/2000/svg"
                             >
-                                <rect width="14" height="14" rx="7" fill="#DF4646" />
+                                <rect width="14" height="14" rx="7" fill="var(--color-error)" />
                                 <path
                                     d="M10.1182 4.70703L7.8252 7L10.2363 9.41113L9.5293 10.1182L7.11816 7.70703L4.70703 10.1182L4 9.41113L6.41113 7L4.11816 4.70703L4.8252 4L7.11816 6.29297L9.41113 4L10.1182 4.70703Z"
                                     fill="white"
@@ -183,8 +184,8 @@ export default function SerifBox({
                             </svg>
                         </button>
                     </div>
-                    <div className="relative z-10 p-1 bg-white">
-                        <div className="rounded-b-2xl rounded-t-sm py-1.5 bg-[#EDEDED] flex items-start justify-center px-8">
+                    <div className="relative z-10 p-1 bg-surface-raised">
+                        <div className="rounded-b-panel rounded-t-sm py-1.5 bg-surface-muted flex items-start justify-center px-8">
                             <motion.div
                                 style={{
                                     width: drawingArea?.width,

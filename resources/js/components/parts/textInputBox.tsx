@@ -32,16 +32,16 @@ export const iconTypes = ["search", "clear", "swap"] as const;
 
 const defaultButtonColors = [
     {
-        color: "var(--color-turquoise)",
-        disabledColor: "#666666",
+        color: "var(--color-action-primary)",
+        disabledColor: "var(--color-action-primary-disabled)",
     },
     {
-        color: "#E7B84A",
-        disabledColor: "#8F8F8F",
+        color: "var(--color-action-secondary)",
+        disabledColor: "var(--color-action-secondary-disabled)",
     },
     {
-        color: "#DC3131",
-        disabledColor: "#C1C1C1",
+        color: "var(--color-action-destructive)",
+        disabledColor: "var(--color-action-destructive-disabled)",
     },
 ] as const;
 
@@ -49,7 +49,7 @@ const iconMap = {
     search: <IoSearch />,
     clear: <RxCross2 />,
     swap: <LiaExchangeAltSolid className="rotate-90" />,
-} satisfies Record<typeof iconTypes[number], React.ReactNode>;
+} satisfies Record<(typeof iconTypes)[number], React.ReactNode>;
 
 function TooltipPortal({ anchorEl, message }: ActiveTooltip) {
     const tooltipRef = useRef<HTMLDivElement | null>(null);
@@ -77,23 +77,31 @@ function TooltipPortal({ anchorEl, message }: ActiveTooltip) {
             const tooltipRect: DOMRect = tooltipEl.getBoundingClientRect();
             const gap: number = 8;
             const viewportPadding: number = 8;
-            const canShowAbove: boolean = anchorRect.top >= tooltipRect.height + gap + viewportPadding;
+            const canShowAbove: boolean =
+                anchorRect.top >= tooltipRect.height + gap + viewportPadding;
             const canShowBelow: boolean =
-                window.innerHeight - anchorRect.bottom >= tooltipRect.height + gap + viewportPadding;
+                window.innerHeight - anchorRect.bottom >=
+                tooltipRect.height + gap + viewportPadding;
             const placement: "top" | "bottom" = canShowAbove ? "top" : "bottom";
-            const rawTop: number = placement === "top"
-                ? anchorRect.top - tooltipRect.height - gap
-                : anchorRect.bottom + gap;
-            const top: number = canShowAbove || canShowBelow
-                ? rawTop
-                : Math.min(
-                    Math.max(rawTop, viewportPadding),
-                    window.innerHeight - tooltipRect.height - viewportPadding,
-                );
+            const rawTop: number =
+                placement === "top"
+                    ? anchorRect.top - tooltipRect.height - gap
+                    : anchorRect.bottom + gap;
+            const top: number =
+                canShowAbove || canShowBelow
+                    ? rawTop
+                    : Math.min(
+                          Math.max(rawTop, viewportPadding),
+                          window.innerHeight - tooltipRect.height - viewportPadding,
+                      );
             const minLeft: number = viewportPadding;
             const maxLeft: number = window.innerWidth - tooltipRect.width - viewportPadding;
-            const centeredLeft: number = anchorRect.left + (anchorRect.width - tooltipRect.width) / 2;
-            const left: number = Math.min(Math.max(centeredLeft, minLeft), Math.max(minLeft, maxLeft));
+            const centeredLeft: number =
+                anchorRect.left + (anchorRect.width - tooltipRect.width) / 2;
+            const left: number = Math.min(
+                Math.max(centeredLeft, minLeft),
+                Math.max(minLeft, maxLeft),
+            );
 
             setPosition({
                 top,
@@ -126,15 +134,16 @@ function TooltipPortal({ anchorEl, message }: ActiveTooltip) {
                 left: position.left,
                 visibility: position.visible ? "visible" : "hidden",
             }}
-            className={`pointer-events-none fixed z-9999 flex items-center ${position.placement === "top" ? "flex-col-reverse" : "flex-col"}`}
+            className={`pointer-events-none fixed z-(--z-tooltip) flex items-center ${position.placement === "top" ? "flex-col-reverse" : "flex-col"}`}
         >
             <span
-                className={`block h-1.5 w-2 bg-(--color-dark-bg) ${position.placement === "top"
-                    ? "[clip-path:polygon(50%_100%,0%_0%,100%_0%)]"
-                    : "[clip-path:polygon(50%_0%,0%_100%,100%_100%)]"
-                    }`}
+                className={`block h-1.5 w-2 bg-surface-inverse ${
+                    position.placement === "top"
+                        ? "[clip-path:polygon(50%_100%,0%_0%,100%_0%)]"
+                        : "[clip-path:polygon(50%_0%,0%_100%,100%_100%)]"
+                }`}
             ></span>
-            <span className="rounded bg-(--color-dark-bg) px-2 py-1 text-xs whitespace-nowrap text-white shadow-md">
+            <span className="rounded bg-surface-inverse px-2 py-1 text-xs whitespace-nowrap text-content-inverse shadow-md">
                 {message}
             </span>
         </div>,
@@ -217,7 +226,7 @@ export default function TextInputBox({ inputList, buttonList }: props) {
 
     return (
         <>
-            <div className="rounded-full border border-[#9B9B9B] bg-white max-w-3xl w-full">
+            <div className="rounded-full border border-border-strong bg-surface-raised max-w-3xl w-full">
                 <form className="flex gap-3" onSubmit={handleSubmit}>
                     <div className="flex w-full">
                         {/* 配列を元に入力欄を生成 */}
@@ -229,7 +238,7 @@ export default function TextInputBox({ inputList, buttonList }: props) {
 
                             return (
                                 <div
-                                    className={`flex-1 ${!isFirst ? "border-l border-[#D0D0D0]" : ""}`}
+                                    className={`flex-1 ${!isFirst ? "border-l border-border-divider" : ""}`}
                                     key={inputId}
                                 >
                                     <label htmlFor={inputId} className="sr-only">
@@ -254,7 +263,8 @@ export default function TextInputBox({ inputList, buttonList }: props) {
                         {buttonList.map((button, index) => {
                             const isFirstButton = index === 0;
                             const hasLeadingOverlap = index > 0;
-                            const defaultColors = defaultButtonColors[index] ?? defaultButtonColors[0];
+                            const defaultColors =
+                                defaultButtonColors[index] ?? defaultButtonColors[0];
                             const backgroundColor = button.disabled
                                 ? (button.disabledColor ?? defaultColors.disabledColor)
                                 : (button.color ?? defaultColors.color);
@@ -263,9 +273,13 @@ export default function TextInputBox({ inputList, buttonList }: props) {
                                 <button
                                     key={`${button.label}-${index}`}
                                     onClick={
-                                        button.isSubmit ? undefined : () => handleButtonClick(button)
+                                        button.isSubmit
+                                            ? undefined
+                                            : () => handleButtonClick(button)
                                     }
-                                    onMouseEnter={(event) => openTooltip(event, button.hoverMessage)}
+                                    onMouseEnter={(event) =>
+                                        openTooltip(event, button.hoverMessage)
+                                    }
                                     onMouseLeave={closeTooltip}
                                     onFocus={(event) => openTooltip(event, button.hoverMessage)}
                                     onBlur={closeTooltip}
@@ -273,7 +287,7 @@ export default function TextInputBox({ inputList, buttonList }: props) {
                                     disabled={button.disabled}
                                     style={{ backgroundColor, zIndex: buttonList.length - index }}
                                     className={[
-                                        "group relative py-2 pr-4 text-white transition-colors duration-200",
+                                        "group relative py-2 pr-4 text-content-inverse transition-colors duration-200",
                                         "rounded-r-full",
                                         hasLeadingOverlap ? "pl-6" : "",
                                     ].join(" ")}
@@ -295,7 +309,9 @@ export default function TextInputBox({ inputList, buttonList }: props) {
                                         </div>
                                     ) : null}
                                     <div className="flex items-center gap-1 relative">
-                                        {isIncludeType(button.icon, iconTypes) ? iconMap[button.icon] : button.icon}
+                                        {isIncludeType(button.icon, iconTypes)
+                                            ? iconMap[button.icon]
+                                            : button.icon}
 
                                         {button.label && (
                                             <p className="mr-2 whitespace-nowrap text-[14px]">
@@ -303,7 +319,9 @@ export default function TextInputBox({ inputList, buttonList }: props) {
                                             </p>
                                         )}
                                         {button.sabLabel && (
-                                            <span className="whitespace-nowrap text-[10px]">{button.sabLabel}</span>
+                                            <span className="whitespace-nowrap text-[10px]">
+                                                {button.sabLabel}
+                                            </span>
                                         )}
                                     </div>
                                 </button>
